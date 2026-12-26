@@ -21,7 +21,7 @@ static int bad = 0, done = 0;
 // through relay K4, opens the unit's SUPPLY input `lateMs` after the contactor has opened.
 struct Panel {
   bool remote = true, healthy = true, supply = true, welded = false, redButton = false, on = false;
-  bool radioBusy = false, sensorOff = false, burnt = false, noBridge = false, receiver = true;
+  bool radioBusy = false, wireOff = false, bridgedV = false, sensorOff = false, burnt = false, noBridge = false, receiver = true;
   double amps = 25, drift = 0;  // what the sensor shows too much, in amperes
   bool poleStuck = false;  // the contactor's contact says off, but the current goes on
   double charge = 0;  // of the capacitor behind the permit pin, 0 to 1
@@ -69,6 +69,8 @@ void vTaskDelay(uint32_t ticks) {
     const bool k4 = p.sinceCut <= p.lateMs;
     fakeLevel[D4] = p.radioBusy && fakeTicks % 7 ? LOW : HIGH;
     expanderChip.reg[0x13] = uint8_t(~((p.remote ? 1 : 0) | (p.on ? 2 : 0) | (p.healthy ? 4 : 0) | (k4 ? 8 : 0)));
+    // The 24 V wire to the contacts is loose. A bridge at the unit's own terminals, from 24 to V, still reads closed
+    if (p.wireOff) expanderChip.reg[0x13] = p.bridgedV ? uint8_t(~8) : 0xFF;
   }
   const uint32_t ms = uint64_t(fakeTicks - begunAt) * 1000 / 1024;
   if (p.receiver && ms % 60000 == 0) reported(true);
@@ -166,6 +168,16 @@ int main() {
   play({{61000, [] { ask(kStart); }}, {63000, [] { p.amps = 0; }}, {90000, [] { CHECK(!p.on); CHECK(value(kRunningDry) == 1); p = Panel(); }}, {90100, [] {}}});
   // On Local the relay stops the motor without the unit, and the unit raises no alarm
   play({{100, [] { p.remote = false; p.on = true; }}, {5000, [] { p.supply = false; }}, {12000, [] { CHECK(!p.on); CHECK(value(kRunning) == 0); CHECK(value(kNotObeyed) == 0); CHECK(!control.waitsForReset()); p = Panel(); }}, {12100, [] {}}});
+
+  // The 24 V wire to the contacts is loose for a while. That is not somebody who turned the selector
+  for (int bridge = 0; bridge < 2; bridge++)
+    play({{61000, [] { ask(kStart); }}, {63000, [] { CHECK(p.on); p.redButton = true; }}, {64000, [] { p.redButton = false; }}, {130000, [bridge] { CHECK(ask(kStart).why == kStoppedHere); p.bridgedV = bridge; p.wireOff = true; }},
+          {140000, [] { CHECK(value(kNotObeyed) == 0); p.wireOff = false; }}, {142000, [] { CHECK(!p.on); CHECK(ask(kStart).why == kStoppedHere); p.remote = false; }}, {144000, [] { p.remote = true; }},
+          {145000, [] { CHECK(ask(kStart).result == kOrderTaken); }}, {147000, [] { CHECK(p.on); p = Panel(); }}, {147100, [] {}}});
+  // The unit restarts while the contactor is in. It lets go with the permit relay: no false alarm
+  p.on = true;
+  p.charge = 1;
+  play({{20000, [] { CHECK(!p.on); CHECK(value(kNotObeyed) == 0); CHECK(!control.waitsForReset()); }}, {61500, [] { CHECK(ask(kStart).result == kOrderTaken); }}, {63000, [] { CHECK(p.on); p = Panel(); }}, {63100, [] {}}});
 
   // In Local the motor belongs to the people there
   play({{100, [] { p.remote = false; p.on = true; }}, {90000, [] { CHECK(value(kRunning) == 1); CHECK(value(kNotObeyed) == 0); CHECK(ask(kStart).why == kNotOnRemote); p = Panel(); }}, {90100, [] {}}});

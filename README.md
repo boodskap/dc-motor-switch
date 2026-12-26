@@ -226,7 +226,9 @@ The one in the diagram opens KM's coil, like the red button. **If KM is stuck, i
 | The motor is stuck | It takes many times its usual current, and F1 has to trip. **The unit doesn't look for too much current.** A stuck permanent magnet motor heats up within seconds, so F1 must be set right |
 | Somebody presses the red button and the page says Start | Refused until the selector was turned away from Remote and back. A press while the motor is off can't be seen, unless it is still held when the page says Start: then nothing starts, and the page is locked out too |
 | Somebody presses the red button and switches the isolator off within 2 seconds | It looks like a power cut. When the power is back, the motor stays off, but the page, or a rule by itself, can start it. **So lock the isolator, and turn the selector to Off before you go near the motor** |
-| Overload relay trips and resets itself | Stays off until the selector was turned. Set the overload relay to **manual** reset all the same |
+| Overload relay trips and resets itself | Stays off until the selector was turned away from Remote for a second, **with the overload relay already reset**. Set the overload relay to **manual** reset all the same |
+| The 24 V wire to all the panel's contacts is loose | K1 lets go and stays off. What was locked stays locked, because the selector only counts while T and V are closed |
+| **Only the wire at R is loose** | K1 lets go too. But the unit takes that for the selector, so after a second it releases a lock. **Have a panel that stops now and then for no reason looked at, with the isolator locked** |
 | The sensor or its wire breaks, or the bridge from A to B is missing | `current` is missing, and `sensor_fault` comes if `normal_ma` is set. The motor goes on **without its check for a lost load** |
 | The sensor is the wrong way round | It depends on the sensor. It may show no current, and then the unit stops the motor 20 seconds after each start if `normal_ma` is set. It may show less than 4 mA, and then `current` is missing and the motor runs on without the check. Or it doesn't care |
 | The sensor shows a current that isn't there | Above 5% of its range, the unit takes it for a stuck contactor: `not_obeyed`, and no start |
@@ -308,7 +310,8 @@ Finish all the soldering before the LiPo cell goes in.
 | Press Stop | drop K1 at once. Open M |
 | While it runs, open R, and M within 2 seconds | drop K1, and stay off when you close R again |
 | While it runs, open V and right after it M (low battery) | drop K1 and report `supply_fault`. Close V again: it stays off, and a start from the page works after the rest |
-| While it runs, open M for 5 seconds (the red button). In another run, open T (a trip) and then M | drop K1, and refuse a start until you have opened R for 2 seconds |
+| While it runs, open M for 5 seconds (the red button). In another run, open T (a trip) and then M | drop K1, and refuse a start until you have closed T again and then opened R for 2 seconds |
+| Lock it like that again. Then open R, M, T and V together for 5 seconds (a loose 24 V wire), and close all but M again | still refuse a start until you have opened R alone for 2 seconds |
 | While it runs, leave M closed and press Stop. Wait 6 seconds, then open M (K1 stuck, and somebody at the red button) | report `not_obeyed`, and refuse a start until you have opened R for 2 seconds |
 | Connect the sensor with F3, with nothing through it | show a `current` close to 0. Take its wire off B: `current` disappears from the next report |
 | While it runs, pull the 24 V, and open M | drop K1, and report `mains_on` = 0 from the battery |
