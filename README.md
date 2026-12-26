@@ -315,7 +315,7 @@ Finish all the soldering before the LiPo cell goes in.
 | While it runs, leave M closed and press Stop. Wait 6 seconds, then open M (K1 stuck, and somebody at the red button) | report `not_obeyed`, and refuse a start until you have opened R for 2 seconds |
 | Connect the sensor with F3, with nothing through it | show a `current` close to 0. Take its wire off B: `current` disappears from the next report |
 | While it runs, pull the 24 V, and open M | drop K1, and report `mains_on` = 0 from the battery |
-| While it runs, switch the receiver off. Open M when K1 lets go | drop K1 after 15 minutes. Set `link_loss_min` to 1 for this test, and back again |
+| While it runs, switch the receiver off. Open M when K1 lets go | drop K1 after 15 minutes. Set `link_loss_min` to 3 for this test, and back again |
 | While it runs, press the XIAO's reset button, and open M | drop K1 within about a second, and stay off |
 
 **If any of these fails, do not connect it to a motor.**
@@ -356,7 +356,7 @@ Finish all the soldering before the LiPo cell goes in.
 | `period_s` | 60 | Time between reports. A change is told at once |
 | `rest_s` | 60 | Least rest between a stop and the next start, in seconds |
 | `most_starts` | 50 | Most starts in 24 hours |
-| `link_loss_min` | 15 | Off after this many minutes without the receiver. 0 keeps it running: only for a motor that does no harm when it runs on |
+| `link_loss_min` | 15 | Off after this many minutes without the receiver. **At least 3 times `period_s`**, or it stops by itself with the receiver there. 0 keeps it running: only for a motor that does no harm when it runs on |
 | `proof_s` | 5 | The contactor has to follow within this time |
 | `max_run_min` | 60 | The longest run, in minutes. It also keeps a forgotten motor from emptying the battery |
 | `normal_ma` | 0 | The motor's usual current in mA. **0 switches the check for a lost load off** |
@@ -371,7 +371,7 @@ Finish all the soldering before the LiPo cell goes in.
 
 | Name | Meaning |
 |---|---|
-| `running` | the contactor is in, or the sensor sees more than 5% of its range although the contact says off. After a stop it turns to 0 only when that current is gone too. **Missing while `mains_on` is 0**, because the unit can't see the contactor without its 24 V |
+| `running` | the contactor is in, or the sensor sees more than 5% of its range although the contact says off. After a stop it turns to 0 only when that current is gone too. **Missing while `mains_on` is 0**, or while the 24 V wire to the contacts is loose, because the unit can't see the contactor without its 24 V |
 | `remote_allowed` | the selector is on Remote |
 | `tripped` | the overload relay has tripped, or the control voltage is missing. A pressed emergency stop shows as `running` = 0 only |
 | `supply_fault` | the battery's voltage is bad, by KV |
