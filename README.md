@@ -4,6 +4,10 @@ Starts and stops a 12, 24 or 48 V DC motor from a web page, by LoRa radio: a bat
 
 ![Cutaway of the control unit on a wall above the motor panel, with its battery, control board and cables](docs/images/cutaway.png)
 
+![Top and bottom of the circuit board](docs/images/pcb.png)
+
+![The board with the radio boards on it](docs/images/pcb_assembled.png)
+
 > [!IMPORTANT]
 > This is a first prototype. The program compiles and is tested on a computer against a pretend panel, but nothing has been printed, wired or run on real boards or a real motor yet. Have someone qualified check the design, the circuit board and the wiring before you use it.
 
@@ -251,9 +255,7 @@ The one in the diagram opens KM's coil, like the red button. **If KM is stuck, i
 
 ## Circuit board
 
-![Top and bottom of the circuit board](docs/images/pcb.png)
-
-![The board with the radio boards on it](docs/images/pcb_assembled.png)
+The pictures of the board are [at the top of this page](#dc-motor-switch).
 
 **It is the same board as in the other motor units, with two parts changed: R3 is 100 Ω instead of 470 kΩ, and R2 stays empty.** Use the parts list of this repository, and write "DC" on the finished board. A board made for the other units doesn't measure here, and this one doesn't fit them.
 
