@@ -32,8 +32,9 @@ struct Lock {
 // The converter's 5 V, or a USB cable
 bool mainsOn() { return NRF_POWER->USBREGSTATUS & POWER_USBREGSTATUS_VBUSDETECT_Msk; }
 
-// The voltage relay cuts the contactor's coil and opens the SUPPLY input at the same moment. So that this isn't taken for the red button, an opened contactor is believed only
-// after this many readings, 10 ms apart, and SUPPLY is always seen first.
+// The voltage relay cuts the contactor's coil and opens the SUPPLY input at the same moment. So that this
+// isn't taken for the red button, an opened contactor is believed only after this many readings,
+// 10 ms apart, and SUPPLY is always seen first.
 constexpr int OPEN_READINGS = 15;
 
 // sensor_node.h asks: a weak battery must not make the unit report seldom or stop listening while the 24 V is there
