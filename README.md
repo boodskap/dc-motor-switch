@@ -94,7 +94,7 @@ About **₹4,500** for the unit and roughly **₹27,000 to ₹50,000** for the p
 | F1, overload relay | its maker must allow it for DC. Its scale includes the current on the plate, **manual reset**. Its contact 95-96 needs a **DC-13** rating at your voltage above the current of KM's coil. Schneider, for one, [allows its LRD relays on DC below 300 V](https://www.se.com/ca/en/faqs/FA103541/) with the poles in series | 1,500 (est.) |
 | Green and red button | 22 mm: one normally open and one normally closed contact, with a DC-13 rating at your voltage above the current of KM's coil. The same goes for the emergency stop's contact | 200 (est.) |
 | S1, selector | 22 mm, three positions that stay, left - 0 - right, with **four** normally open contact blocks: one that closes at the left, three at the right. DC-13 rating as for the buttons. Label it LOCAL, OFF, REMOTE. On many brands three blocks may not fit on one side: a cam switch 1-0-2 made with these four contacts is the other way | 700 to 1,500 (est.) |
-| K1, permit relay | 24 V DC coil of at most 40 mA, **two** changeover poles, contacts with a **DC-13** rating at your battery's voltage above the current of KM's coil, with socket. Not the "10 A 250 V AC" on its front. If the relay has a diode or light of its own, its plus goes to 24 | 500 (est.) |
+| K1, permit relay | 24 V DC coil of at most 40 mA, **two** changeover poles, contacts with a **DC-13** rating at your battery's voltage above the current of KM's coil, with socket. Not the "10 A 250 V AC" on its front. If the relay has a diode or light of its own, its plus (A1) goes to 24 | 500 (est.) |
 | K2, start relay | the same, one pole is enough | 500 (est.) |
 | K3 "no trip" and K4 "voltage good" | two relays with a coil for your battery's voltage **that stands the charging voltage all the time** (see below), one changeover pole that also switches 24 V DC at 5 mA well (gold-plated or bifurcated contacts), full separation between coil and contacts, and **no diode** in the relay or its socket, see [below](#the-contactor) | 1,200 (est.) |
 | KV, voltage relay | for DC at your battery's voltage, contact closed while the voltage is good, with an adjustable delay and a gap between off and on. Its contact needs the same DC-13 rating, or a small quick DC relay without a diode between | 2,500 (est.) |
@@ -168,13 +168,13 @@ There is also a [PDF to print](docs/wiring_diagram.pdf). Contact numbers are the
 
 | Terminal | Goes to | Closed or on means |
 |---|---|---|
-| 24 | one side of all coils and contacts below, and the sensor's plus by F3. Both 24 terminals are the same | |
-| P | coil of K1 | the motor may run on Remote |
-| S | coil of K2 | start, for under a second |
+| 24 | **plus:** the A1 side of both coils, one side of the contacts below, and the sensor's plus by F3. Both 24 terminals are the same. **Take it only from here.** The contacts numbered 24 on S1 and K1 carry the battery's voltage | |
+| P | coil of K1, A2 side | the motor may run on Remote |
+| S | coil of K2, A2 side. A relay or socket with a diode or light works only this way round | start, for under a second |
 | R | S1, a contact that closes on Remote | orders are allowed |
 | M | contactor KM, free normally open contact | the contactor is in |
 | T | K3, normally open contact | overload relay healthy, control voltage there |
-| V | K4, normally open contact. **No KV: a bridge to 24** | the battery's voltage is good |
+| V | K4, normally open contact. **No KV: a bridge to 24, both ends in the unit's own terminal** | the battery's voltage is good |
 | A | a short wire to B, always | |
 | B | the current sensor's output, 4 to 20 mA, in a lead **of its own**. No sensor: only the wire to A | |
 
@@ -222,6 +222,8 @@ The one in the diagram opens KM's coil, like the red button. **If KM is stuck, i
 |---|---|
 | The unit loses power, hangs or restarts | K1 lets go and the motor stops. It stays off |
 | The receiver or the radio fails | The motor stops after `link_loss_min`, 15 minutes at first |
+| The unit's radio part stands still, while the rest works on | No order would get through any more, so K1 lets go within about a minute and the motor stops |
+| The wire at P touches the converter's minus | It is like a stuck K1: **a stop by radio does nothing.** At S, it is like a stuck K2. That is why this minus must not be joined to the chassis, or a chafed wire does the same |
 | The battery is low | KV stops the motor. The page reports `supply_fault`, and can start it when the voltage is back. **A rule then starts it by itself**. If the voltage falls so fast that KM drops before KV acts, the unit takes it for the red button, and somebody has to turn the selector |
 | The pump runs dry, a belt tears, a fuse blows, the brushes are worn out | The current falls. If `normal_ma` is set, the unit stops the motor after 10 seconds and reports `running_dry`. **That locks nothing:** after `rest_s` the page or a rule can start it again, up to `most_starts` times a day. The same goes for a stop by `max_run_min` |
 | The motor is stuck | It takes many times its usual current, and F1 has to trip. **The unit doesn't look for too much current.** A stuck permanent magnet motor heats up within seconds, so F1 must be set right |
@@ -240,7 +242,7 @@ The one in the diagram opens KM's coil, like the red button. **If KM is stuck, i
 | **S1's Local contact sticks** | **The page and the selector can't stop the motor**, and the green button starts it in every position. The unit reports `not_obeyed` after a stop from the page, but not when the selector is turned to Off. Only the red button, the emergency stop and the isolator stop it. Test S1 once a year (below) |
 | The wire to KM's coil touches a plus wire in the panel | **The motor starts, and only the isolator stops it.** Lock it off until the wire is repaired |
 | Another wire behind the red button touches a plus wire | The red button, the emergency stop, F1 and KV may do nothing any more, and in the worst place the selector too. **Lead all wires behind the red button apart from those that carry plus all the time.** The test of the red button when fitting and every year shows it |
-| **The green button or KM's holding contact sticks** | **On Local the motor starts by itself:** when the selector gets there, when the red button is let go, and when the power or KV comes back. On Remote it starts only with an order. Test it once a year (below) |
+| **The green button or KM's holding contact sticks** | **On Local the motor starts by itself:** when the selector gets there, when the red button is let go, and when the power or KV comes back. On Remote it starts only with an order, but there a tap on the red button of less than about 0.2 seconds can let it run on. Test it once a year (below) |
 | KM's contact at M sticks, or its wire touches 24 | The page shows `running` = 1 all the time and refuses to start. If it happens during a run, the red button stops the motor, but K1 stays on, nothing is locked, and the green button can start it again. **If `running` stays 1 after a stop, lock the isolator** |
 | K3 sticks, or the wire at T touches 24 | F1 still stops the motor. But the page shows `supply_fault` instead of `tripped`, and can start it again after F1 is reset, without a turn of the selector |
 | One or two of its three poles stick | The motor stops, because all three are in one line, and **nobody notices, but the contactor is now weaker than its rating.** Test it once a year (below) |
@@ -274,8 +276,8 @@ This product needs its circuit board. The permit circuit is too important for a 
 3. Solder two rows of 7 pins for the radio board. Plug it on **face down, with its button at the end marked BUTTON**. The wrong way round puts the supply on the wrong pins. Never plug it straight onto the XIAO here. Fit the antenna.
 4. Check with a meter that there are **100 Ω between terminal B and SUPPLY −**, and that BAT+ and GND, 3V3 and GND, 5V and GND, and SUPPLY + and − are not joined.
 5. Give it power from USB first, without the lithium cell and with nothing on the terminals. Load the program. Take USB off.
-6. Check the pack's polarity with a meter, and plug it in.
-7. Cut all soldered pins under the board to 2 mm or less. Lay the board on the case's four posts and hold it with four **M2 × 5 mm** screws. Longer ones can come through the floor.
+6. Cut all soldered pins under the board to 2 mm or less. Lay the board on the case's four posts and hold it with four **M2 × 5 mm** screws. Longer ones can come through the floor.
+7. Check the pack's polarity with a meter, and plug it in.
 
 The computer found no part of the board in the way in the case. The heights of the radio board's socket (8.5 mm) and pins are our estimates, and leave little room under the lid, so measure a kit before you order boards.
 
@@ -284,7 +286,7 @@ The EXTENSION pins are for the later products of this family. Leave them free.
 ## Loading the firmware
 
 > [!WARNING]
-> Switch Q1 off, and take the wires out of the terminals SUPPLY **and** PANEL, before you connect the XIAO to a computer. The terminals themselves don't come off. **Fit the antenna before you power the radio.**
+> Never connect the XIAO to a computer while wires are on the terminals SUPPLY or PANEL. For an update of a unit that is fitted, the electrician locks the isolator off, and undoes and insulates them. **Fit the antenna before you power the radio.**
 
 1. In the Arduino IDE's Preferences, add this board address: `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json`
 2. In Boards Manager, install **Seeed nRF52 Boards**. In Library Manager, install **RadioLib 8.0.0**.
@@ -296,16 +298,18 @@ You don't change `LINK_KEY` for this product. It isn't used.
 
 ## Putting it together
 
-Finish all the soldering before the LiPo cell goes in.
+Finish all the soldering before the LiPo cell goes in, and **never cut or solder on the board while the pack is plugged in.**
 
 1. Glue the spring half of the contacts into the case's tower, with its wires led out through the opening, and crimp the BATTERY plug on.
 2. Keep the four wall screw holes free: two are beside the board, and two are under the pack. Lay the antenna flat along a side wall.
-3. Wire the pack: cell red to B+, black to B−, OUT+ and OUT− to the flat half of the contacts. Keep the cell's bare wires apart all the time, do not solder onto the cell itself, and if its plug has to go, change **one wire at a time**.
+3. Wire the pack: first OUT+ and OUT− to the flat half of the contacts, and the cell last, red to B+ and black to B−. Keep the cell's bare wires apart all the time, do not solder onto the cell itself, and if its plug has to go, change **one wire at a time**.
 4. **Before you glue the pack's contacts, check with a meter that plus meets plus, and that the magnets attract.** Let this half find its place on the other one, and then glue it. Screw on the pack's cover.
 
 ## Testing it on the table
 
 **Do this before any electrician comes.** You need a 24 V supply, two 24 V relays as K1 and K2, and four switches from 24 to R, M, T and V. Join A and B. No battery and no motor. Add the unit to the receiver's page first ([below](#setting-it-up), step 1). Feed all four switches by **one** wire from 24, because one test takes it out.
+
+**Press Start only when the rest is over,** a minute after the last stop: before that, every unit refuses. And read the reason on the page: a locked unit says "It was stopped at the motor, or its protection tripped", and nothing else counts as a lock.
 
 **Whenever K1 lets go, open M within a second,** as a contactor would, unless the table says otherwise. If you are later than 2 seconds, the unit locks. **To unlock it:** wait 3 seconds, open R alone for 2 seconds, and close it again. Do that after each row that locks it.
 
@@ -317,8 +321,8 @@ Finish all the soldering before the LiPo cell goes in.
 | Press Stop | drop K1 at once. Open M |
 | While it runs, open R, and M within 2 seconds | drop K1, and stay off when you close R again |
 | While it runs, open V and right after it M (low battery) | drop K1 and report `supply_fault`. Close V again: it stays off, and a start from the page works after the rest |
-| While it runs, open M for 5 seconds (the red button). In another run, open T (a trip) and then M | drop K1, and refuse a start until you have closed T again and then opened R for 2 seconds |
-| Lock it like that again. With M open, take out the one wire that feeds the four switches for 5 seconds, and put it back (a loose 24 V wire) | still refuse a start until you have opened R alone for 2 seconds |
+| While it runs, open M **and leave it open** (the red button). In another run, open T and right after it M (a trip) | drop K1, and refuse a start after the rest until you have closed T again and then opened R for 2 seconds |
+| Lock it like that again. With M still open, take out the one wire that feeds the four switches for 5 seconds, and put it back (a loose 24 V wire) | still refuse a start until you have opened R alone for 2 seconds |
 | While it runs, leave M closed and press Stop. Wait 6 seconds, then open M (K1 stuck, and somebody at the red button) | report `not_obeyed`, and refuse a start until you have opened R for 2 seconds |
 | Connect the sensor with F3, with nothing through it | show a `current` close to 0. Take its wire off B: `current` disappears from the next report |
 | While it runs, pull the 24 V, and open M | drop K1, and report `mains_on` = 0 from the battery |
@@ -354,10 +358,13 @@ Finish all the soldering before the LiPo cell goes in.
    | Off: green | do nothing |
    | Remote, no order from the page: green | **do nothing** |
    | Remote, a minute after the last stop: Start, and after a while Stop, on the page | come in, and drop at once |
-   | **Local, a bridge from R to 24, a minute after the last stop: Start on the page** | **stay out,** while K1 and K2 pull |
 
-   Take the bridge out. The emergency stop, F1 and KV are set right again.
-8. Isolate, prove dead, and connect the motor. Start it on Local first. Check which way it turns: if it is wrong on a permanent magnet motor, isolate, prove dead and swap the two wires **at the motor**. With a field winding that changes nothing: its maker's diagram says how to swap the armature or the field alone. Compare the current with the plate, and with `current` on the page. They should agree within a few amperes. If the page shows 0 or no `current` at all, the sensor may be the wrong way round.
+   After the red button or a trip on Remote, unlock the unit before the next start, as in the [table test](#testing-it-on-the-table), but with the selector.
+
+   **The last test needs a bridge from R to 24.** Isolate, lock and prove dead before you put it in, and again before you take it out. It goes into the unit's own terminal PANEL, never into the panel: the contacts numbered 24 there carry the battery's voltage. With the selector on Local and the rest over, press Start on the page. K1 and K2 pull, K2 lets go within a second and K1 after about 5, and **KM must stay out.** If the relays don't pull, the test doesn't count. Take the bridge out.
+
+   The emergency stop, F1 and KV are set right again.
+8. Isolate, lock off, prove dead, and connect the motor. Start it on Local first. Check which way it turns: if it is wrong on a permanent magnet motor, isolate, prove dead and swap the two wires **at the motor**. With a field winding that changes nothing: its maker's diagram says how to swap the armature or the field alone. Compare the current with the plate, and with `current` on the page. They should agree within a few amperes. If the page shows 0 or no `current` at all, the sensor may be the wrong way round.
 9. On Remote with the motor running,
    - press the red button. The motor has to stop, and stay off when you let go.
    - wait 3 seconds, turn the selector to Off for 2 seconds and back, and start again from the page after the rest. Press F1's test button. The motor has to stop, and the page has to show **`tripped`**. Reset F1, and turn the selector to Off and back.
@@ -370,7 +377,7 @@ Finish all the soldering before the LiPo cell goes in.
 
 1. Step 9, and also the emergency stop and KV's contact while the motor runs.
 2. With the motor stopped, the green button on Off, and then on Remote without an order: **the motor must not start.** Then the selector on Local, and the red button pressed and let go: it must stay off until green is pressed.
-3. With the motor stopped by the page and the selector on Remote: isolate, lock off and prove dead, and measure that the contacts of K1 and K2 are open. S1's four contacts and the green button's terminals are checked again as in step 3 above.
+3. With the motor stopped by the page and the selector on Remote: isolate, lock off and prove dead, and measure that K1's contacts 11-14 and 21-24 and K2's contact 11-14 are open. Never measure this with only the 24 V off: the battery's voltage is still there. S1's four contacts and the green button's terminals are checked again as in step 3 above.
 4. Still locked off, **measure each of KM's poles** between its own two terminals, with the wires on. None may show close to 0 Ω. Look at its contacts, if its maker allows opening it.
 5. Look at the motor's brushes, and tighten every main screw again to its torque.
 
@@ -414,7 +421,7 @@ Finish all the soldering before the LiPo cell goes in.
 
 **`running` = 0 does not mean that the motor is safe to touch.**
 
-With a LoRaWAN gateway the unit can report, but it takes no orders there and stops a running motor at `link_loss_min`. Use the home receiver. [`lorawan/payload_formatter.js`](lorawan/payload_formatter.js) is for the reports.
+With a LoRaWAN gateway the unit can report, but it takes no orders there. The change to it restarts the unit, so a running motor stops. Use the home receiver. [`lorawan/payload_formatter.js`](lorawan/payload_formatter.js) is for the reports.
 
 ## The unit's own battery
 
